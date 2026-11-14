@@ -803,4 +803,5 @@ SM-F976, Snapdragon 8 Elite Gen 5
 | LineageOS 24, OnePlus 15 build | 🔲 not tested yet |
 | HyperOS | 🔲 not tested yet |
 | OxygenOS 16 | 🔲 not tested yet |
+| Nothing OS 5 | 🔲 not tested yet |
 

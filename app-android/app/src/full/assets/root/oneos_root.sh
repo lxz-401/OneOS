@@ -562,6 +562,7 @@ profile_set() {
         "rn14-4g lineage24-infiniti") echo lineage ;;
         "rn14-4g hyperos-lhasa") echo hyper-f8u ;;
         "rn14-4g oxygenos16-cph2745") echo oxygen16 ;;
+        "rn14-4g nothingos5-metroid") echo nothing-f8u ;;
         *) return 1 ;;
     esac
 }

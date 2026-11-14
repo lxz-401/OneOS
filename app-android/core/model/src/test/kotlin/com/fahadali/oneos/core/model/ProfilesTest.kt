@@ -308,12 +308,17 @@ class ProfilesTest {
             assertEquals(p.id, FormFactor.BAR, p.form)
         }
         // 0.4.74: the A34 got One UI 9 (Android 17): the A07's systems, untested, and OxygenOS 16 for One UI 8.
-        // 0.4.74: so did the A15 (MT6789, the A07's chip); Redmi Note 14 4G (MT6789).
-        for (p in listOf(Profiles.A34, Profiles.A15, Profiles.RN14_4G)) {
+        // 0.4.74: so did the A15 (MT6789, the A07's chip).
+        for (p in listOf(Profiles.A34, Profiles.A15)) {
             assertEquals(p.id, listOf(Images.ID_FIND_X9U_IN_1105, Images.ID_INFINITYX, Images.ID_LINEAGE, Images.ID_HYPEROS_LHASA, Images.ID_OXYGEN16), p.choices.map { it.imageId })
             assertTrue(p.id, p.choices.none { it.tested })
             assertEquals(FormFactor.BAR, p.form)
         }
+        assertEquals(
+            listOf(Images.ID_FIND_X9U_IN_1105, Images.ID_INFINITYX, Images.ID_LINEAGE, Images.ID_HYPEROS_LHASA, Images.ID_OXYGEN16, Images.ID_NOTHING_METROID),
+            Profiles.RN14_4G.choices.map { it.imageId },
+        )
+        assertTrue(Profiles.RN14_4G.choices.none { it.tested })
         // 0.4.74: the au S22 Ultra (SCG14) by its own model number and codename.
         assertEquals(Profiles.S_ULTRA_8450_JP, Profiles.resolve("SCG14", "SCG14", "SM8450").profile)
         assertEquals(Profiles.S_ULTRA_8450.choices, Profiles.S_ULTRA_8450_JP.choices)
