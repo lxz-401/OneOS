@@ -296,6 +296,7 @@ class ProfilesTest {
                 Profiles.A55, Profiles.S25_FE, Profiles.S_8450, Profiles.M55S, Profiles.S_ULTRA_8450_JP, Profiles.S_PLUS_9945,
                 Profiles.S_ULTRA_8550_JP, Profiles.S_9925, Profiles.A16_MTK, Profiles.S_8550_JP,
                 Profiles.M35, Profiles.A15_5G,
+                Profiles.RN14_4G,
             ),
             Profiles.BUILT_IN,
         )
@@ -307,8 +308,8 @@ class ProfilesTest {
             assertEquals(p.id, FormFactor.BAR, p.form)
         }
         // 0.4.74: the A34 got One UI 9 (Android 17): the A07's systems, untested, and OxygenOS 16 for One UI 8.
-        // 0.4.74: so did the A15 (MT6789, the A07's chip).
-        for (p in listOf(Profiles.A34, Profiles.A15)) {
+        // 0.4.74: so did the A15 (MT6789, the A07's chip); Redmi Note 14 4G (MT6789).
+        for (p in listOf(Profiles.A34, Profiles.A15, Profiles.RN14_4G)) {
             assertEquals(p.id, listOf(Images.ID_FIND_X9U_IN_1105, Images.ID_INFINITYX, Images.ID_LINEAGE, Images.ID_HYPEROS_LHASA, Images.ID_OXYGEN16), p.choices.map { it.imageId })
             assertTrue(p.id, p.choices.none { it.tested })
             assertEquals(FormFactor.BAR, p.form)
@@ -435,6 +436,18 @@ class ProfilesTest {
         assertNull(Profiles.resolve("SM-A156M", "a15", "MT6835").profile)
         assertNull(Profiles.resolve("SM-A156M", "a15x", "MT6789").profile)
         assertEquals(Profiles.A15, Profiles.resolve("SM-A155F", "a15", "MT6789").profile)
+        // Redmi Note 14 4G: 24117RN, tanzanite, MediaTek Helio G99-Ultra (MT6789)
+        assertEquals(Profiles.RN14_4G, Profiles.resolve("24117RN76G", "tanzanite", "MT6789").profile)
+        assertEquals(Profiles.RN14_4G, Profiles.resolve("24117RN76O", "tanzanite", "MT6789").profile)
+        assertEquals(Profiles.RN14_4G, Profiles.resolve("24117RN76E", "tanzanite", "MT6789").profile)
+        assertEquals(Profiles.RN14_4G, Profiles.resolve("24117RN76L", "tanzanite", "MT6789").profile)
+        assertEquals(Profiles.RN14_4G, Profiles.resolve("24117rn76g", "Tanzanite", "mt6789").profile)
+        assertEquals(listOf("rn14-4g", "Redmi Note 14 4G", FormFactor.BAR), listOf(Profiles.RN14_4G.id, Profiles.RN14_4G.label, Profiles.RN14_4G.form))
+        assertEquals(listOf(Profiles.ID_NOTE_MEDIATEK), Profiles.RN14_4G.notes.map { it.id })
+        assertNull(Profiles.resolve("24117RN76G", "malachite", "MT6789").profile)
+        assertNull(Profiles.resolve("24117RN76G", "tanzanite", "SM8750").profile)
+        assertNull(Profiles.resolve("24090RA29G", "tanzanite", "MT6789").profile)
+        assertNull(Profiles.resolve("SM-A075F", "tanzanite", "MT6789").profile)
 
         // Ids unique; every choice names an image and a set built from that image,
         // each image once per profile; the fold grid with a ColorOS image on the fold

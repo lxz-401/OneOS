@@ -67,10 +67,10 @@ object CompatEvaluator {
         val set = choice?.let { PackageSets.byId(it.packageSetId, sets) }
 
         // Brand, ABI, model scope (G11 and the owner's target list).
-        if (!f.isSamsung) {
+        if (!f.isSamsung && profile == null) {
             out += Finding(
-                "not-samsung", Level.BLOCK, "Not a Samsung phone",
-                "OneOS runs next to One UI, so it needs a Samsung phone " +
+                "not-samsung", Level.BLOCK, "Not a supported phone",
+                "OneOS runs next to stock OEM firmware, so it needs a Samsung phone or a registered profile " +
                     "(brand '${f.brand}', maker '${f.manufacturer}').",
             )
         }

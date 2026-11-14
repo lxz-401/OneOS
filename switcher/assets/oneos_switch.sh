@@ -1663,7 +1663,7 @@ fi
 # guest's gets it fresh. ONEOS_GUEST_AUDIO=0 keeps Samsung's audioserver.
 if [ "${ONEOS_GUEST_AUDIO:-1}" = "1" ]; then
     touch "$STAGE/data/guest_audio.flag"
-    AHAL=$(getprop | sed -n 's/^\[init\.svc\.\(vendor\.audio-hal[^]]*\)\]: \[running\]$/\1/p' | tr '\n' ' ')
+    AHAL=$(getprop | sed -n 's/^\[init\.svc\.\(vendor\.audio[-.][^]]*\)\]: \[running\]$/\1/p' | tr '\n' ' ')
     echo "$AHAL" > "$STAGE/host_audio_hal_svcs"
     setprop ctl.stop audioserver
     n=0
@@ -1891,8 +1891,12 @@ fi
 # branch in the vendor library and bind-mount the copy for the session;
 # return_to_oneui.sh removes it. A library without the exact sequence is left
 # alone, and inbound SMS stays as it was.
-if ! /system/bin/sh "$STAGE/libsec-ril-patch.sh" apply; then
-    echo "!!! inbound SMS: libsec-ril.so was not patched; the guest will not receive SMS"
+if [ -f /vendor/lib64/libsec-ril.so ]; then
+    if ! /system/bin/sh "$STAGE/libsec-ril-patch.sh" apply; then
+        echo "!!! inbound SMS: libsec-ril.so was not patched; the guest will not receive SMS"
+    fi
+else
+    echo "inbound SMS: Samsung RIL library not present (/vendor/lib64/libsec-ril.so); skipping patch"
 fi
 
 # Launch takeover inside isolated mount namespace
@@ -3884,7 +3888,8 @@ if [ "$RETURN_MAX" -gt 0 ]; then
                         # Is the Wallpapers fold-grid overlay (guest_prepare.sh) enabled?
                         timeout 15 $BB nsenter -t \$SFP -m /system/bin/sh /data/oneos_genv.sh /system/bin/cmd overlay list com.oplus.wallpapers > \$D/overlays_wallpapers.txt 2>&1
                         for e in /sys/class/input/event*; do
-                            [ \"\$(cat \$e/device/name 2>/dev/null)\" = sec_touchscreen ] || continue
+                            _tname=\$(cat \$e/device/name 2>/dev/null)
+                            case \"\$_tname\" in sec_touchscreen|*ts*|*touch*|*tddi*) ;; *) continue ;; esac
                             dev=/dev/input/\${e##*/}
                             echo \"\$dev enabled=\$(cat \$e/device/enabled 2>/dev/null)\" > \$D/touch_holders.txt
                             ls -l /proc/[0-9]*/fd/* 2>/dev/null | grep \" \$dev\$\" >> \$D/touch_holders.txt

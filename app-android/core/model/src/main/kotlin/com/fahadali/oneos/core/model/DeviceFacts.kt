@@ -58,11 +58,29 @@ data class DeviceFacts(
     val vendorModel: String = "",
 ) {
     /** A custom ROM ([CustomRomRule]): no switching, no reports. Null on stock One UI. */
-    val customRom: Finding? get() = CustomRomRule.check(CustomRomRule.Signals(model, bootloader, vendorModel, oneUiRaw))
+    val customRom: Finding?
+        get() = CustomRomRule.check(
+            CustomRomRule.Signals(
+                model = model,
+                bootloader = bootloader,
+                vendorModel = vendorModel,
+                oneUiRaw = oneUiRaw,
+                brand = brand,
+                manufacturer = manufacturer,
+                isRegisteredProfile = Profiles.resolve(model, device, soc.model).profile != null,
+            ),
+        )
     val oneUi: OneUiVersion? get() = OneUiVersion.parse(oneUiRaw)
     val family: ModelFamily get() = ModelFamily.of(model)
     val rootKind: RootKind get() = RootRules.kind(root)
     val isSamsung: Boolean
         get() = brand.equals("samsung", ignoreCase = true) ||
             manufacturer.equals("samsung", ignoreCase = true)
+    val isXiaomi: Boolean
+        get() = brand.equals("xiaomi", ignoreCase = true) ||
+            brand.equals("redmi", ignoreCase = true) ||
+            brand.equals("poco", ignoreCase = true) ||
+            manufacturer.equals("xiaomi", ignoreCase = true)
+    val isSupportedHost: Boolean
+        get() = isSamsung || isXiaomi
 }

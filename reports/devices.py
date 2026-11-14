@@ -350,7 +350,8 @@ LEGEND = "✅ starts every time · ⚠️ some tries · ❌ did not start · �
 GROUPS = [("s-22", "Galaxy S22", r"^Galaxy S22"),
           ("s-old", "Galaxy S23 and S24", r"^Galaxy S2[34]"), ("s-new", "Galaxy S25 and S26", r"^Galaxy S2[56]"),
           ("fold", "Galaxy Z Fold", r"^Galaxy Z Fold"), ("flip", "Galaxy Z Flip", r"^Galaxy Z Flip"),
-          ("a", "Galaxy A, F and M", r"^Galaxy [AMF]\d")]
+          ("a", "Galaxy A, F and M", r"^Galaxy [AMF]\d"),
+          ("redmi", "Redmi Note", r"^Redmi")]
 
 
 def filters_grouped(entries):

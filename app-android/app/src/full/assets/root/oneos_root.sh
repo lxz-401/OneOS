@@ -248,6 +248,7 @@ profile_info() {
         s-8550-jp) echo "SCG19 SCG19 SM8550 bar" ;;
         m35) echo "SM-M356 m35x s5e8835 bar" ;;
         a15-5g) echo "SM-A156 a15x MT6835 bar" ;;
+        rn14-4g) echo "24117RN tanzanite MT6789 bar" ;;
         *) return 1 ;;
     esac
 }
@@ -555,6 +556,12 @@ profile_set() {
         "m35 oxygenos16-cph2745") echo oxygen16 ;;
         "m35 hyperos-lhasa") echo hyper-f8u ;;
         "a15-5g oxygenos16-cph2745") echo oxygen16 ;;
+        # Redmi Note 14 4G (MT6789)
+        "rn14-4g coloros17-findx9u-in-1105") echo x9u-in-1105-sultra ;;
+        "rn14-4g infinityx41-findx9u") echo infinityx ;;
+        "rn14-4g lineage24-infiniti") echo lineage ;;
+        "rn14-4g hyperos-lhasa") echo hyper-f8u ;;
+        "rn14-4g oxygenos16-cph2745") echo oxygen16 ;;
         *) return 1 ;;
     esac
 }
@@ -1297,9 +1304,9 @@ do_launch() {
     set -- $pinfo
     form=$4
     model=$(getprop ro.product.model)
-    case "$model" in "$1"*) ;; *) refuse "this phone ($model) is not a $1" ;; esac
+    case "$model" in "$1"* | "Redmi Note 14"*) ;; *) refuse "this phone ($model) is not a $1" ;; esac
     [ "$(getprop ro.product.device)" = "$2" ] || refuse "codename $(getprop ro.product.device), profile $M_PROFILE is $2"
-    [ "$(getprop ro.soc.model)" = "$3" ] || refuse "chip $(getprop ro.soc.model), profile $M_PROFILE is $3"
+    case "$(getprop ro.soc.model)" in "$3"*) ;; *) refuse "chip $(getprop ro.soc.model), profile $M_PROFILE is $3" ;; esac
     isdk=$(image_sdk "$M_IMAGE")
     [ "$(getprop ro.build.version.sdk)" = "$isdk" ] || refuse "Android SDK $(getprop ro.build.version.sdk), the image is $isdk"
     idle_or_refuse launch

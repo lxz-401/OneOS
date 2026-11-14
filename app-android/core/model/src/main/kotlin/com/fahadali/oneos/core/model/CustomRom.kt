@@ -52,6 +52,12 @@ object CustomRomRule {
         val vendorModel: String,
         /** `ro.build.version.oneui`. */
         val oneUiRaw: String,
+        /** `ro.product.brand`. */
+        val brand: String = "",
+        /** `ro.product.manufacturer`. */
+        val manufacturer: String = "",
+        /** True when the device matches an explicit registered profile (e.g. Redmi Note 14 4G). */
+        val isRegisteredProfile: Boolean = false,
     )
 
     private val SAMSUNG_BOOTLOADER = Regex("[A-Z]{1,3}[0-9]{3,4}[A-Z0-9]{0,3}[A-Z]{2,3}[A-Z0-9]{4,8}")
@@ -92,6 +98,12 @@ object CustomRomRule {
     /** A Samsung bootloader version (not "unknown", not another maker's). */
     fun samsungBootloader(bootloader: String): Boolean = SAMSUNG_BOOTLOADER.matches(bootloader.trim().uppercase())
 
+    fun isXiaomi(brand: String, manufacturer: String): Boolean =
+        brand.equals("xiaomi", ignoreCase = true) ||
+            brand.equals("redmi", ignoreCase = true) ||
+            brand.equals("poco", ignoreCase = true) ||
+            manufacturer.equals("xiaomi", ignoreCase = true)
+
     fun check(s: Signals): Finding? {
         val oneUi = s.oneUiRaw.isNotBlank()
         val bl = s.bootloader.trim().uppercase()
@@ -129,6 +141,9 @@ object CustomRomRule {
             )
         }
         if (!oneUi && !samsungHardware && modelCode.isEmpty()) {
+            if (s.isRegisteredProfile || isXiaomi(s.brand, s.manufacturer)) {
+                return null
+            }
             return finding(
                 R_NOT_SAMSUNG, "Not a Samsung phone",
                 "${s.model.ifBlank { "This phone" }} is not a Samsung phone (bootloader '${s.bootloader.ifBlank { "?" }}'). " +

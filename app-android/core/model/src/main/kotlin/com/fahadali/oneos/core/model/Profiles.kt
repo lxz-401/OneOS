@@ -144,6 +144,7 @@ object Profiles {
     const val ID_S_8550_JP = "s-8550-jp"
     const val ID_M35 = "m35"
     const val ID_A15_5G = "a15-5g"
+    const val ID_RN14_4G = "rn14-4g"
 
     /** The SM8750 and SM8650 phones' note ([PhoneProfile.notes]) and its [Finding.reason]. */
     const val ID_NOTE_OLDER_VENDOR = "profile-vendor-older"
@@ -1284,6 +1285,23 @@ object Profiles {
      */
     val A15_5G = A07_5G.copy(id = ID_A15_5G, label = "Galaxy A15 5G", modelPrefix = "SM-A156", codename = "a15x")
 
+    /**
+     * Redmi Note 14 4G: 24117RN (24117RN76G, 24117RN76O, 24117RN76E, 24117RN76L),
+     * codename "tanzanite", MediaTek Helio G99-Ultra ("MT6789"), one 1080 x 2400 panel
+     * at 120 Hz, Cortex-A76/A55 with no SVE or SME. The MT6789 systems (ColorOS 17,
+     * Infinity-X, LineageOS 24, HyperOS, and OxygenOS 16), untested, with [MEDIATEK].
+     */
+    val RN14_4G = PhoneProfile(
+        id = ID_RN14_4G,
+        label = "Redmi Note 14 4G",
+        modelPrefix = "24117RN",
+        codename = "tanzanite",
+        socModel = "MT6789",
+        form = FormFactor.BAR,
+        choices = listOf(X9U_IN_1105_CHOICE, INFINITYX_CHOICE, LINEAGE_CHOICE, HYPEROS_CHOICE, OXYGEN16_CHOICE),
+        notes = listOf(MEDIATEK),
+    )
+
     val BUILT_IN: List<PhoneProfile> = listOf(
         F8U, S_ULTRA_8850, S_ULTRA_8750, S_8750, FOLD7, S_PLUS_8750, FOLD8,
         S_8850, S_8850_JP, S_ULTRA_8650, S_8650, S_8550, S_PLUS_8550, S_PLUS_8850,
@@ -1291,6 +1309,7 @@ object Profiles {
         S_ULTRA_8550, FLIP6, S_9945, S_EDGE_8750, S_FE_9945, A26, A17, A16, S_9965, A16_4G, A16_S166, A35, A54, A27, A17_5G, FLIP7_FE,
         A06, A07_5G, A15, A24, A25, A33, A34, A53, E55, S_FE_9925, S_FE_8450, S_PLUS_9925, S_ULTRA_9925, S_ULTRA_8450,
         A55, S25_FE, S_8450, M55S, S_ULTRA_8450_JP, S_PLUS_9945, S_ULTRA_8550_JP, S_9925, A16_MTK, S_8550_JP, M35, A15_5G,
+        RN14_4G,
     )
 
     /** `ro.build.version.oneui` values seen on profiled phones (all One UI 9.0). */

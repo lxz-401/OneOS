@@ -141,6 +141,28 @@ class CustomRomTest {
     }
 
     @Test
+    fun redmiNote14PassesWithProfileOrXiaomiBrand() {
+        val redmiSignals = CustomRomRule.Signals(
+            model = "24117RN76G",
+            bootloader = "24117RN76G_GLOBAL",
+            vendorModel = "24117RN76G",
+            oneUiRaw = "",
+            brand = "Redmi",
+            manufacturer = "Xiaomi",
+            isRegisteredProfile = true,
+        )
+        assertNull(CustomRomRule.check(redmiSignals))
+
+        // Also passes if profile lookup matches even with generic bootloader
+        val profiledOnly = redmiSignals.copy(brand = "", manufacturer = "", isRegisteredProfile = true)
+        assertNull(CustomRomRule.check(profiledOnly))
+
+        // Without profile or Xiaomi brand, unregistered phone is blocked as R_NOT_SAMSUNG
+        val unprofiledOther = redmiSignals.copy(brand = "motorola", manufacturer = "motorola", isRegisteredProfile = false)
+        assertEquals(CustomRomRule.R_NOT_SAMSUNG, CustomRomRule.check(unprofiledOther)?.reason)
+    }
+
+    @Test
     fun factsCarryTheRule() {
         assertEquals("SM-A346E".let(CustomRomRule::code), "A346E")
         assertEquals("SC51F", CustomRomRule.code("SC-51F"))
