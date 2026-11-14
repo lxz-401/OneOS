@@ -1734,6 +1734,30 @@ if [ "$(stat -c %d:%i "$ROOTFS/system/framework/services.jar")" != "$(stat -c %d
     echo "ERROR: the guarded services.jar is not in place; not starting the guest"
     exit 3
 fi
+
+# Patch bootclasspath.pb if min_sdk_version is 37 (e.g. Nothing OS on Android 16 SDK 36 host)
+if [ -f "$ROOTFS/system/etc/classpaths/bootclasspath.pb" ]; then
+    mkdir -p "$STAGE/etc_classpaths"
+    if grep -aq '37' "$ROOTFS/system/etc/classpaths/bootclasspath.pb"; then
+        sed 's/37/30/g' "$ROOTFS/system/etc/classpaths/bootclasspath.pb" > "$STAGE/etc_classpaths/bootclasspath.pb"
+        chmod 644 "$STAGE/etc_classpaths/bootclasspath.pb"
+        $BB umount -l "$ROOTFS/system/etc/classpaths/bootclasspath.pb" 2>/dev/null || true
+        if $BB mount --bind "$STAGE/etc_classpaths/bootclasspath.pb" "$ROOTFS/system/etc/classpaths/bootclasspath.pb"; then
+            echo "Bound patched bootclasspath.pb (lowered min_sdk_version 37 -> 30 for host SDK 36)"
+        fi
+    fi
+fi
+
+# Filter out SystemServiceRegistry from preloaded-classes to prevent fatal abort during Zygote preload
+if [ -f "$ROOTFS/system/etc/preloaded-classes" ]; then
+    mkdir -p "$STAGE/etc_preload"
+    grep -v '^android\.app\.SystemServiceRegistry' "$ROOTFS/system/etc/preloaded-classes" > "$STAGE/etc_preload/preloaded-classes"
+    chmod 644 "$STAGE/etc_preload/preloaded-classes"
+    $BB umount -l "$ROOTFS/system/etc/preloaded-classes" 2>/dev/null || true
+    if $BB mount --bind "$STAGE/etc_preload/preloaded-classes" "$ROOTFS/system/etc/preloaded-classes"; then
+        echo "Bound filtered preloaded-classes (skipped android.app.SystemServiceRegistry preloading)"
+    fi
+fi
 # Patched guest surfaceflinger (no Qualcomm composer extension client; see
 # scripts/make-overlays.sh). Inside the container only.
 if [ -f "$STAGE/surfaceflinger_patched" ] && [ "${ONEOS_STOCK_SF:-0}" != "1" ]; then
@@ -5630,7 +5654,7 @@ mount_payload "bt" "com.android.bt"
 # The image's own copies of modules One UI's build cannot serve it, only when
 # make-overlays.sh staged them (Pixel: android.telecom lives in telephonycore;
 # conscrypt and profiling match its ART and framework). Never extracted here.
-for m in telephonycore conscrypt profiling; do
+for m in telephonycore conscrypt profiling npumanager uprobestats webapp virt uwb devicelock compos; do
     [ -f "$STAGE/${m}_payload.img" ] && mount_payload "$m" "com.android.$m"
 done
 # The guest's apps compiled by the guest's own artd (guest_start.sh runs it for

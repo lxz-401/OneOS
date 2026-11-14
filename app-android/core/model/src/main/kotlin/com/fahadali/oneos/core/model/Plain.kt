@@ -84,6 +84,7 @@ object Plain {
     fun phoneList(profiles: List<PhoneProfile> = Profiles.BUILT_IN): String {
         // A regional variant ("Galaxy S26 (docomo)") is listed under its phone's name, and
         // "Galaxy" is said once: "Galaxy Z Fold (F8U), S26 Ultra and S25".
+        val hasNonGalaxy = profiles.any { !it.label.startsWith("Galaxy ") }
         val all = profiles.filter { it.enabled }.map { it.label.removePrefix("Galaxy ") }
         val names = all.filter { l -> all.none { l.startsWith("$it (") } }
         val list = when (names.size) {
@@ -92,8 +93,16 @@ object Plain {
             else -> "the Galaxy " + names.dropLast(1).joinToString(", ") + " and " + names.last()
         }
         if ("OneOS works on $list.".length <= PlainMessage.MAX_LINE) return list
-        val families = names.map { n -> listOf("Z Fold", "Z Flip").firstOrNull { n.startsWith(it) } ?: n.take(1) }.distinct()
-        return "${names.size} Galaxy phones so far: ${families.dropLast(1).joinToString(", ")} and ${families.last()} models; the README lists them"
+        val families = names.map { n ->
+            when {
+                n.startsWith("Z Fold") -> "Z Fold"
+                n.startsWith("Z Flip") -> "Z Flip"
+                n.startsWith("Redmi") -> "Redmi"
+                else -> n.take(1)
+            }
+        }.distinct()
+        val phoneKind = if (hasNonGalaxy) "${names.size} phones" else "${names.size} Galaxy phones"
+        return "$phoneKind so far: ${families.dropLast(1).joinToString(", ")} and ${families.last()} models; the README lists them"
     }
 
     /** [of] with the facts read from [report] and the phone's [facts]. */
