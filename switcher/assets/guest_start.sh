@@ -252,7 +252,13 @@ if [ -f /data/oneos_gap_slow ]; then
 else
     sleep 0.5
     n=0
-    while [ $n -lt 15 ] && ! service check android.hardware.graphics.composer3.IComposer/default 2>/dev/null | grep -q ': found'; do
+    while [ $n -lt 15 ]; do
+        if [ -n "$COMPOSER_SVC" ] && [ "$(getprop init.svc.$COMPOSER_SVC)" = "running" ]; then
+            break
+        fi
+        if [ -n "$BB" ] && "$BB" timeout 1 service check android.hardware.graphics.composer3.IComposer/default 2>/dev/null | grep -q ': found'; then
+            break
+        fi
         n=$((n + 1)); sleep 0.1
     done
     echo "[Pivoted Root] Composer registered after $((5 + n))00 ms"
@@ -287,7 +293,11 @@ CD=/data/oneos_composer_before_sf.log
 {
     echo "== composer service ${COMPOSER_SVC:-none found}"
     [ -z "$COMPOSER_SVC" ] || echo "init.svc.$COMPOSER_SVC: $(getprop "init.svc.$COMPOSER_SVC")"
-    service check android.hardware.graphics.composer3.IComposer/default 2>&1
+    if [ -n "$BB" ]; then
+        "$BB" timeout 1 service check android.hardware.graphics.composer3.IComposer/default 2>&1
+    else
+        service check android.hardware.graphics.composer3.IComposer/default 2>&1
+    fi
     echo
     echo "== panel modes the kernel reports (/sys/class/drm)"
     for c in /sys/class/drm/card*-*; do
@@ -342,7 +352,12 @@ if [ -f /data/oneos_gap_slow ]; then sleep 2; else sleep 0.5; fi
 # overlays", SurfaceFlinger transaction 1008) so everything is GPU-composed
 # and the composer only gets the client target buffer.
 n=0
-while [ $n -lt 25 ] && ! service check SurfaceFlinger 2>/dev/null | grep -q ": found"; do
+while [ $n -lt 25 ]; do
+    if [ -n "$BB" ] && "$BB" timeout 1 service check SurfaceFlinger 2>/dev/null | grep -q ": found"; then
+        break
+    elif [ -z "$BB" ] && service check SurfaceFlinger 2>/dev/null | grep -q ": found"; then
+        break
+    fi
     n=$((n + 1)); sleep 0.2
 done
 # /data/oneos_hwc (guest_prepare.sh) leaves the overlays on: the default since

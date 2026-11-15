@@ -5625,6 +5625,23 @@ mount_payload() {
        echo "Direct mounted $NAME on $LOOP -> $vdir"
         fi
     done
+    # Patch APEX classpaths if min_sdk_version is 37 (e.g. Nothing OS on Android 16 SDK 36 host)
+    for pdir in "$DEST" "$ROOTFS/apex/${TARGET}"@*; do
+        [ -d "$pdir/etc/classpaths" ] || continue
+        for pb in "$pdir/etc/classpaths/"*.pb; do
+            [ -f "$pb" ] || continue
+            if grep -aq '37' "$pb"; then
+                mkdir -p "$STAGE/etc_classpaths/$TARGET"
+                pb_base=$(basename "$pb")
+                sed 's/37/30/g' "$pb" > "$STAGE/etc_classpaths/$TARGET/$pb_base"
+                chmod 644 "$STAGE/etc_classpaths/$TARGET/$pb_base"
+                $BB umount -l "$pb" 2>/dev/null || true
+                if $BB mount --bind "$STAGE/etc_classpaths/$TARGET/$pb_base" "$pb"; then
+                    echo "Bound patched $pb_base for $TARGET (lowered min_sdk_version 37 -> 30)"
+                fi
+            fi
+        done
+    done
 }
 
 mount_payload "art" "com.android.art"
