@@ -1324,29 +1324,19 @@ add)
                    echo "guest_props: ro.boot.hardware=qcom for the session (One UI: $h; the guest's zygote then preloads its Qualcomm perf library)" ;;
         esac
     fi
-    # The platform's minor SDK version (Build.VERSION.SDK_INT_FULL, read from
-    # ro.build.version.sdk_full). One UI 8.5 says 36.1 (A07/A15/A17 probes,
-    # S23 FE BP4A), OxygenOS 16 is built for 36.0, and the guest framework took
-    # One UI's value: apps then call the 36.1 APIs its framework does not have.
-    # S23 FE 6d13b740 (0.4.72): Play services died 24 times on
-    # SupervisionManager.isSupervisionEnabled (KidsSettingsModuleInit; the
-    # user's Google account did not work), Chrome 4 times on
-    # DisplayManager.getDisplayTopology;
-    # M55s 0e73a8d6: Gboard on AccessibilityAction ACTION_SET_EXTENDED_SELECTION
-    # (no keyboard). The S22 Ultra on One UI 8.0 (BP2A, 36.0) had none of them.
-    # The image's own value for the session when its major version is the
-    # phone's (a value it does not set, or another Android, is left alone).
-    key=ro.build.version.sdk_full
-    g=$(sed -n "s/^$key=//p" "$ROOTFS/system/build.prop" 2>/dev/null | tail -n 1)
-    h=$(getprop "$key")
-    case "$g" in
-        ""|*[!0-9.]*|.*|*.|*.*.*) ;;
-        *)
-            if [ -n "$h" ] && [ "$g" != "$h" ] && [ "${g%%.*}" = "$(getprop ro.build.version.sdk)" ]; then
-                echo "$key=$h" >> "$OVR" && "$RP" -n "$key" "$g" 2>/dev/null &&
-                    echo "guest_props: $key=$g for the session (One UI: $h; the guest framework has no $h APIs)"
-            fi ;;
-    esac
+    # The platform SDK version and release (Build.VERSION.SDK_INT / SDK_INT_FULL / RELEASE).
+    # When guest image differs from host (e.g. Nothing OS SDK 37 on Android 16 SDK 36 host),
+    # override for the session so PackageManagerService and system services parse and run
+    # apps matching the guest image's SDK. Restored on return via $OVR.
+    for key in ro.build.version.sdk ro.build.version.sdk_full ro.build.version.release ro.build.version.release_or_codename; do
+        g=$(sed -n "s/^$key=//p" "$ROOTFS/system/build.prop" 2>/dev/null | tail -n 1)
+        [ -n "$g" ] || continue
+        h=$(getprop "$key")
+        if [ -n "$h" ] && [ "$g" != "$h" ]; then
+            echo "$key=$h" >> "$OVR" && "$RP" -n "$key" "$g" 2>/dev/null &&
+                echo "guest_props: $key=$g for the session (Host: $h; guest requires $g)"
+        fi
+    done
     # No isolated compilation from the guest. SystemServer starts
     # IsolatedCompilationService when ro.config.isolated_compilation_enabled is
     # true (One UI: true); it schedules compiles in the HOST's composd (One UI's
